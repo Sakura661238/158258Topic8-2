@@ -1,0 +1,71 @@
+﻿@model Topic8.Models.StudentIndexViewModel
+@using Topic8.Models
+
+@{
+    ViewBag.Title = "Student List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Students</h2>
+
+<p>
+    @Html.ActionLink("Create New Student", "Create")
+</p>
+
+<!-- Search & Filter Form: Submit to Index action (GET method) -->
+@using (Html.BeginForm("Index", "Student", FormMethod.Get, new { @class = "form-inline mb-3" }))
+{
+    <!-- Search Input -->
+    <div class="form-group mr-3">
+        @Html.TextBoxFor(model => model.Search,
+            new { @class = "form-control", @placeholder = "Search by name/address/campus..." })
+    </div>
+
+    <!-- Campus Filter Dropdown (with student count) -->
+    <div class="form-group mr-3">
+        @Html.Label("Filter by Campus: ", new { @class = "mr-2" })
+        @Html.DropDownListFor(
+            model => model.SelectedCampus,
+            new SelectList(Model.CampusesWithCount, "CampusName", "CampusNameWithCount"),
+            "All Campuses", // Default option
+            new { @class = "form-control" }
+        )
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit" class="btn btn-default">Search & Filter</button>
+}
+
+<!-- Student Table -->
+<table class="table">
+    <tr>
+        <th>@Html.DisplayNameFor(model => model.Students.First().Name)</th>
+        <th>@Html.DisplayNameFor(model => model.Students.First().Address)</th>
+        <th>@Html.DisplayNameFor(model => model.Students.First().Campus.Name)</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var item in Model.Students)
+    {
+        <tr>
+            <td>@Html.DisplayFor(modelItem => item.Name)</td>
+            <td>@Html.DisplayFor(modelItem => item.Address)</td>
+            <td>@Html.DisplayFor(modelItem => item.Campus.Name)</td>
+            <td>
+                @Html.ActionLink("Details", "Details", new { id = item.ID }) |
+                @Html.ActionLink("Edit", "Edit", new { id = item.ID }) |
+                @Html.ActionLink("Delete", "Delete", new { id = item.ID })
+            </td>
+        </tr>
+    }
+</table>
+
+<!-- No Data Prompt -->
+@if (!Model.Students.Any())
+{
+    <div class="alert alert-info">No students match the search/filter criteria.</div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
